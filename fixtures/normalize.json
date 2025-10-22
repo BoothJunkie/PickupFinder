@@ -1,0 +1,8 @@
+[
+  {"input": "Hello, World!", "expected": "hello world"},
+  {"input": "twenty-one", "expected": "21"},
+  {"input": "slide 115", "expected": "slide 115"},
+  {"input": "slide one hundred fifteen", "expected": "slide 115"},
+  {"input": "first place", "expected": "1 place"},
+  {"input": "café résumé", "expected": "cafe resume"}
+]
