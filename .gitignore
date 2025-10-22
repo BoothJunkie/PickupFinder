@@ -1,0 +1,30 @@
+# Rust
+target/
+Cargo.lock
+**/*.rs.bk
+*.pdb
+
+# macOS
+.DS_Store
+._*
+.AppleDouble
+.LSOverride
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Local testing
+/fixtures/audio/*.wav
+/fixtures/audio/*.mp3
+/fixtures/audio/*.aiff
+/models/*.bin
+*.db
+*.db-shm
+*.db-wal
+
+# Logs
+*.log
