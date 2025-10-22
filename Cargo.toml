@@ -1,0 +1,40 @@
+[workspace]
+members = [
+    "crates/vrs-core",
+    "crates/vrs-index",
+    "crates/vorsearch",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.78"
+authors = ["Mike DelGaudio <delgaudm@example.com>"]
+license = "MIT"
+
+[workspace.dependencies]
+# Core dependencies
+rusqlite = { version = "0.31", features = ["bundled", "functions"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+clap = { version = "4.5", features = ["derive", "env"] }
+anyhow = "1.0"
+thiserror = "1.0"
+
+# Hashing
+xxhash-rust = { version = "0.8", features = ["xxh64"] }
+
+# File watching
+notify = { version = "6.1", default-features = false, features = ["macos_fsevent"] }
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["json", "env-filter"] }
+
+# Time
+chrono = "0.4"
+
+# Utilities
+unicode-normalization = "0.1"
+regex = "1.10"

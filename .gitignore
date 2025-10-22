@@ -26,5 +26,8 @@ Cargo.lock
 *.db-shm
 *.db-wal
 
+# Audio files directory
+/VO Renders/
+
 # Logs
 *.log
