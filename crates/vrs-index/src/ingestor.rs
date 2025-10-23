@@ -91,12 +91,9 @@ impl Ingestor {
         // Insert file record
         let file_id = self.insert_file(db, &file_record)?;
 
-        // Transcribe
+        // Transcribe with retry logic
         println!("  Transcribing...");
-        let segments = self
-            .transcriber
-            .transcribe(path, media_info.duration_ms)
-            .with_context(|| format!("Failed to transcribe {}", path.display()))?;
+        let segments = self.transcribe_with_retry(path, media_info.duration_ms)?;
 
         println!("  Got {} segments", segments.len());
 
@@ -109,6 +106,31 @@ impl Ingestor {
         println!("  Done");
 
         Ok(())
+    }
+
+    /// Transcribe with exponential backoff retry
+    fn transcribe_with_retry(&self, path: &Path, duration_ms: i64) -> Result<Vec<SegmentRecord>> {
+        let max_retries = 3;
+        let mut retry_delay_ms = 1000; // Start with 1 second
+
+        for attempt in 1..=max_retries {
+            match self.transcriber.transcribe(path, duration_ms) {
+                Ok(segments) => return Ok(segments),
+                Err(e) => {
+                    if attempt < max_retries {
+                        eprintln!("  Transcription attempt {} failed: {}", attempt, e);
+                        eprintln!("  Retrying in {}ms...", retry_delay_ms);
+                        std::thread::sleep(std::time::Duration::from_millis(retry_delay_ms));
+                        retry_delay_ms *= 2; // Exponential backoff
+                    } else {
+                        eprintln!("  Transcription failed after {} attempts", max_retries);
+                        return Err(e);
+                    }
+                }
+            }
+        }
+
+        unreachable!()
     }
 
     fn find_existing(
