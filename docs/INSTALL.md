@@ -40,6 +40,29 @@
    ./target/release/vorsearch --help
    ```
 
+### 4. Download Whisper Model
+
+For real transcription, you need a whisper.cpp model file:
+
+```bash
+# Download medium.en model (~1.5GB, recommended for studio-quality audio)
+./scripts/download-model.sh
+```
+
+This downloads `ggml-medium.en.bin` to the `models/` directory.
+
+**Model Options:**
+- `tiny.en` - Fastest, lowest accuracy (75MB)
+- `base.en` - Good balance (140MB)
+- `small.en` - Better accuracy (465MB)
+- `medium.en` - **Recommended for studio audio** (1.5GB) ← Default
+- `large` - Best accuracy, slowest (3GB)
+
+To use a different model, set `VRS_MODEL`:
+```bash
+export VRS_MODEL=/path/to/models/ggml-base.en.bin
+```
+
 ## Directory Structure
 
 The indexer will create these directories automatically:
