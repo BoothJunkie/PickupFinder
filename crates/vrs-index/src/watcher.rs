@@ -6,6 +6,13 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Receiver};
 use std::time::Duration;
 
+/// File system event type
+#[derive(Debug)]
+pub enum FileEvent {
+    Modified(Vec<PathBuf>),
+    Deleted(Vec<PathBuf>),
+}
+
 /// File watcher that monitors for audio file changes
 pub struct Watcher {
     watcher: RecommendedWatcher,
@@ -44,8 +51,8 @@ impl Watcher {
 
     /// Wait for the next file event
     ///
-    /// Returns Some(paths) if files changed, None if no event within timeout
-    pub fn wait_for_event(&self, timeout: Duration) -> Option<Vec<PathBuf>> {
+    /// Returns Some(FileEvent) if files changed, None if no event within timeout
+    pub fn wait_for_event(&self, timeout: Duration) -> Option<FileEvent> {
         match self.receiver.recv_timeout(timeout) {
             Ok(Ok(event)) => self.process_event(event),
             Ok(Err(e)) => {
@@ -57,7 +64,7 @@ impl Watcher {
     }
 
     /// Process a file system event and extract relevant paths
-    fn process_event(&self, event: Event) -> Option<Vec<PathBuf>> {
+    fn process_event(&self, event: Event) -> Option<FileEvent> {
         match event.kind {
             EventKind::Create(_) | EventKind::Modify(_) => {
                 let audio_files: Vec<PathBuf> = event
@@ -67,24 +74,23 @@ impl Watcher {
                     .collect();
 
                 if !audio_files.is_empty() {
-                    Some(audio_files)
+                    Some(FileEvent::Modified(audio_files))
                 } else {
                     None
                 }
             }
             EventKind::Remove(_) => {
-                // Handle file deletion
                 let audio_files: Vec<PathBuf> = event
                     .paths
                     .into_iter()
-                    .filter(|p| self.is_audio_file(p))
+                    .filter(|p| self.is_audio_file_by_extension(p))
                     .collect();
 
                 if !audio_files.is_empty() {
-                    println!("Files removed: {} files", audio_files.len());
-                    // Note: Actual deletion from DB should be handled by caller
+                    Some(FileEvent::Deleted(audio_files))
+                } else {
+                    None
                 }
-                None
             }
             _ => None,
         }
@@ -96,6 +102,11 @@ impl Watcher {
             return false;
         }
 
+        self.is_audio_file_by_extension(path)
+    }
+
+    /// Check if a path has a supported audio file extension (works for deleted files)
+    fn is_audio_file_by_extension(&self, path: &Path) -> bool {
         // Skip hidden files
         if let Some(name) = path.file_name().and_then(|n| n.to_str()) {
             if name.starts_with('.') || name.starts_with("._") {

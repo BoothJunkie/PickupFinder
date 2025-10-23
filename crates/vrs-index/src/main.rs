@@ -104,15 +104,30 @@ fn main() -> Result<()> {
 
     // Watch loop
     while running.load(Ordering::SeqCst) {
-        // Check for events with 1-second timeout
-        if let Some(paths) = watcher.wait_for_event(std::time::Duration::from_secs(1)) {
-            println!("\n{} file(s) changed, processing...", paths.len());
-            for path in paths {
-                if let Err(e) = ingestor.ingest_file(&db, &path) {
-                    eprintln!("Error ingesting {}: {}", path.display(), e);
+        if let Some(event) = watcher.wait_for_event(std::time::Duration::from_secs(1)) {
+            match event {
+                watcher::FileEvent::Modified(paths) => {
+                    println!("\n{} file(s) changed, processing...", paths.len());
+                    for path in paths {
+                        if let Err(e) = ingestor.ingest_file(&db, &path) {
+                            eprintln!("Error ingesting {}: {}", path.display(), e);
+                        }
+                    }
+                    println!("Changes processed");
+                }
+                watcher::FileEvent::Deleted(paths) => {
+                    println!("\n{} file(s) deleted, removing from index...", paths.len());
+                    for path in paths {
+                        let rel_path = db.abs_to_rel_path(&config.root, &path);
+                        match db.delete_file_by_path(&rel_path) {
+                            Ok(true) => println!("  Removed: {}", rel_path),
+                            Ok(false) => println!("  Not in index: {}", rel_path),
+                            Err(e) => eprintln!("  Error removing {}: {}", rel_path, e),
+                        }
+                    }
+                    println!("Deletions processed");
                 }
             }
-            println!("Changes processed");
         }
     }
 

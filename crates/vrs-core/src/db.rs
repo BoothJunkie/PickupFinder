@@ -48,4 +48,23 @@ impl Database {
         let version: i32 = self.conn.pragma_query_value(None, "user_version", |row| row.get(0))?;
         Ok(version)
     }
+
+    /// Delete a file and its segments from the database
+    pub fn delete_file_by_path(&self, rel_path: &str) -> Result<bool> {
+        let rows_affected = self.conn().execute(
+            "DELETE FROM files WHERE rel_path = ?1",
+            [rel_path],
+        )?;
+
+        Ok(rows_affected > 0)
+    }
+
+    /// Get relative path for an absolute path
+    pub fn abs_to_rel_path(&self, root: &Path, abs_path: &Path) -> String {
+        abs_path
+            .strip_prefix(root)
+            .unwrap_or(abs_path)
+            .to_string_lossy()
+            .to_string()
+    }
 }
