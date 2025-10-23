@@ -6,6 +6,7 @@ pub mod db;
 pub mod hash;
 pub mod normalize;
 pub mod probe;
+pub mod search;
 pub mod transcribe;
 pub mod types;
 
