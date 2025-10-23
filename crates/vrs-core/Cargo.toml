@@ -17,6 +17,7 @@ tracing = { workspace = true }
 chrono = { workspace = true }
 unicode-normalization = { workspace = true }
 regex = { workspace = true }
+whisper-rs = "0.12"
 
 [dev-dependencies]
 tempfile = "3.10"
