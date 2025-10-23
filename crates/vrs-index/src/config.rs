@@ -7,7 +7,7 @@ use std::path::PathBuf;
 pub struct Config {
     pub root: PathBuf,
     pub db_path: PathBuf,
-    pub model: String,
+    pub model_path: PathBuf,
     pub threads: usize,
     pub run_once: bool,
 }
@@ -24,8 +24,8 @@ impl Config {
                 format!("{}/Library/Application Support/VORendersSearch/index.db", home)
             });
 
-        let model = std::env::var("VRS_MODEL")
-            .unwrap_or_else(|_| "small.en".to_string());
+        let model_path = std::env::var("VRS_MODEL")
+            .unwrap_or_else(|_| "models/ggml-medium.en.bin".to_string());
 
         let threads = std::env::var("VRS_THREADS")
             .ok()
@@ -38,7 +38,7 @@ impl Config {
         Ok(Self {
             root: PathBuf::from(root),
             db_path: PathBuf::from(db_path),
-            model,
+            model_path: PathBuf::from(model_path),
             threads,
             run_once: false,
         })

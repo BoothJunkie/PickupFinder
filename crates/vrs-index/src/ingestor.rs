@@ -7,21 +7,33 @@ use vrs_core::{
     db::Database,
     hash::compute_fast_hash,
     probe::probe_media,
-    transcribe::{MockTranscriber, Transcriber},
+    transcribe::{Transcriber, WhisperTranscriber},
     types::{FileRecord, SegmentRecord},
 };
 
 pub struct Ingestor {
     root: std::path::PathBuf,
     transcriber: Box<dyn Transcriber + Send>,
+    model_name: String,
 }
 
 impl Ingestor {
-    pub fn new(root: std::path::PathBuf) -> Self {
-        Self {
+    pub fn new(root: std::path::PathBuf, model_path: &Path) -> Result<Self> {
+        // Load whisper model
+        let transcriber = WhisperTranscriber::new(model_path)
+            .context("Failed to initialize WhisperTranscriber")?;
+
+        let model_name = model_path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("unknown")
+            .to_string();
+
+        Ok(Self {
             root,
-            transcriber: Box::new(MockTranscriber::new()),
-        }
+            transcriber: Box::new(transcriber),
+            model_name,
+        })
     }
 
     /// Ingest a single file
@@ -73,7 +85,7 @@ impl Ingestor {
                 .duration_since(UNIX_EPOCH)?
                 .as_secs() as i64,
             transcribed_at: None,
-            model: "mock".to_string(),
+            model: self.model_name.clone(),
         };
 
         // Insert file record

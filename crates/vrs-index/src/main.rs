@@ -59,8 +59,12 @@ fn main() -> Result<()> {
     let files = scan_directory(&config.root)?;
     println!("Found {} audio files", files.len());
 
+    // Create ingestor with real whisper model
+    println!("\nLoading whisper model: {}", config.model_path.display());
+    let ingestor = Ingestor::new(config.root.clone(), &config.model_path)?;
+    println!("Model loaded successfully");
+
     // Ingest files
-    let ingestor = Ingestor::new(config.root.clone());
     for file in &files {
         if let Err(e) = ingestor.ingest_file(&db, file) {
             eprintln!("Error ingesting {}: {}", file.display(), e);
