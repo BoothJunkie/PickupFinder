@@ -24,7 +24,7 @@ This will:
 2. Find all `.wav`, `.mp3`, `.aiff`, `.flac`, `.m4a` files
 3. Skip hidden files and `._*` files
 4. Probe each file with ffprobe
-5. Transcribe with mock transcriber (generates fake segments)
+5. Transcribe with whisper.cpp (real transcription using medium.en model)
 6. Store results in SQLite database
 
 ### Custom Root Directory
@@ -111,28 +111,7 @@ See `docs/INSTALL.md` for launchd configuration to run automatically on login.
 
 ---
 
-## Understanding Mock Transcriber
-
-The current implementation uses a **mock transcriber** that:
-
-- Generates deterministic fake transcript segments
-- Creates ~5 second segments
-- Produces realistic confidence scores (0.85-0.98)
-- Allows testing the full pipeline without whisper.cpp
-
-**Mock segment example:**
-```
-start: 0ms
-end: 5000ms
-text: "This is a test voiceover recording for segment 1"
-confidence: 0.87
-```
-
-This proves that the pipeline works end-to-end before integrating the complex whisper.cpp dependency.
-
----
-
-## Real Transcription (M6b)
+## Real Transcription
 
 The indexer now uses **whisper.cpp** for real audio transcription:
 

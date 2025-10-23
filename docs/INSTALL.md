@@ -17,8 +17,7 @@
 ### For Real Transcription (M6b and beyond)
 
 4. **whisper.cpp** and models
-   - Will be set up in Milestone 6b
-   - For now, the mock transcriber is used
+   - See "Download Whisper Model" section below for setup instructions
 
 ## Building from Source
 
@@ -81,17 +80,17 @@ The indexer will create these directories automatically:
 |----------|---------|-------------|
 | `VRS_ROOT` | `/Users/delgaudm/Dropbox/VO Renders` | Root directory to index |
 | `VRS_DB` | `~/Library/Application Support/VORendersSearch/index.db` | Database path |
-| `VRS_MODEL` | `small.en` | Whisper model (unused in mock mode) |
+| `VRS_MODEL` | `small.en` | Whisper model to use for transcription |
 | `VRS_THREADS` | `cores/2` | Transcription threads |
 
 ## Quick Start
 
-1. **Index your audio files** (using mock transcriber)
+1. **Index your audio files** (using whisper.cpp medium.en model)
    ```bash
    ./target/release/vrs-index --once
    ```
 
-2. **Search** (after M9 is implemented)
+2. **Search your transcripts**
    ```bash
    ./target/release/vorsearch "your phrase here"
    ```
