@@ -28,6 +28,9 @@ xxhash-rust = { version = "0.8", features = ["xxh64"] }
 # File watching
 notify = { version = "6.1", default-features = false, features = ["macos_fsevent"] }
 
+# Signal handling
+ctrlc = "3.4"
+
 # Logging
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["json", "env-filter"] }

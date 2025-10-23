@@ -9,6 +9,8 @@ use config::Config;
 use ingestor::Ingestor;
 use scanner::scan_directory;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 use vrs_core::db::Database;
 use watcher::Watcher;
 
@@ -90,10 +92,20 @@ fn main() -> Result<()> {
     watcher.start()?;
     println!("Watching for changes (Ctrl-C to exit)");
 
+    // Setup Ctrl-C handler
+    let running = Arc::new(AtomicBool::new(true));
+    let r = running.clone();
+
+    ctrlc::set_handler(move || {
+        println!("\n\nReceived Ctrl-C, shutting down gracefully...");
+        r.store(false, Ordering::SeqCst);
+    })
+    .expect("Error setting Ctrl-C handler");
+
     // Watch loop
-    loop {
-        // Check for events with 5-second timeout
-        if let Some(paths) = watcher.wait_for_event(std::time::Duration::from_secs(5)) {
+    while running.load(Ordering::SeqCst) {
+        // Check for events with 1-second timeout
+        if let Some(paths) = watcher.wait_for_event(std::time::Duration::from_secs(1)) {
             println!("\n{} file(s) changed, processing...", paths.len());
             for path in paths {
                 if let Err(e) = ingestor.ingest_file(&db, &path) {
@@ -102,8 +114,8 @@ fn main() -> Result<()> {
             }
             println!("Changes processed");
         }
-
-        // Check for Ctrl-C (handled by default signal handler)
-        // The loop will exit when the process receives SIGINT
     }
+
+    println!("Indexer stopped");
+    Ok(())
 }
