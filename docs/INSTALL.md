@@ -119,6 +119,68 @@ mkdir -p ~/Library/Application\ Support/VORendersSearch
 ls -la "/Users/delgaudm/Dropbox/VO Renders"
 ```
 
+## Running as a Background Service (Optional)
+
+You can configure vrs-index to run automatically in the background using launchd.
+
+### Create Launch Agent
+
+Create file: `~/Library/LaunchAgents/com.vorsearch.indexer.plist`
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.vorsearch.indexer</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/delgaudm/Dropbox/dev/VORendersSearch/target/release/vrs-index</string>
+    </array>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <true/>
+
+    <key>StandardOutPath</key>
+    <string>/Users/delgaudm/Library/Logs/vrs-index.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/Users/delgaudm/Library/Logs/vrs-index-error.log</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>VRS_ROOT</key>
+        <string>/Users/delgaudm/Dropbox/VO Renders</string>
+        <key>VRS_MODEL</key>
+        <string>/Users/delgaudm/Dropbox/dev/VORendersSearch/models/ggml-medium.en.bin</string>
+    </dict>
+</dict>
+</plist>
+```
+
+### Load the Service
+
+```bash
+# Load the service
+launchctl load ~/Library/LaunchAgents/com.vorsearch.indexer.plist
+
+# Check if running
+launchctl list | grep vorsearch
+
+# View logs
+tail -f ~/Library/Logs/vrs-index.log
+
+# Unload the service
+launchctl unload ~/Library/LaunchAgents/com.vorsearch.indexer.plist
+```
+
+**Note:** Adjust paths to match your installation location.
+
 ## Next Steps
 
 See `docs/USAGE.md` for detailed usage instructions.

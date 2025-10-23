@@ -39,19 +39,56 @@ This will:
 ./target/release/vrs-index --db "/path/to/index.db" --once
 ```
 
-### Watch Mode (Coming in M7)
+### Watch Mode (Automatic Indexing)
 
-Continuously watch for file changes:
+Run the indexer in watch mode to automatically detect and index new/modified files:
 
 ```bash
 ./target/release/vrs-index
 ```
 
-Press Ctrl-C to exit.
+**What happens:**
+1. Performs initial scan and indexing
+2. Starts watching `/Users/delgaudm/Dropbox/VO Renders` for changes
+3. Automatically indexes new or modified audio files
+4. Removes deleted files from the database
+5. Runs continuously until you press Ctrl-C
+
+**Output:**
+```
+VORendersSearch Indexer
+Root: /Users/delgaudm/Dropbox/VO Renders
+DB: ~/Library/Application Support/VORendersSearch/index.db
+
+Database initialized (schema v1)
+Loading whisper model: models/ggml-medium.en.bin
+Model loaded successfully
+
+Initial indexing complete!
+
+Starting file watcher...
+Watching for changes (Ctrl-C to exit)
+
+2 file(s) changed, processing...
+Ingesting: VO Renders/new-recording.wav
+  Transcribing...
+  Got 15 segments
+  Done
+Changes processed
+```
+
+**Use Cases:**
+- Leave running in the background while you work
+- New recordings are automatically indexed within minutes
+- No need to manually re-run the indexer
+- Deleted files are automatically removed from search results
+
+**Running as a Background Service:**
+See `docs/INSTALL.md` for launchd configuration to run automatically on login.
 
 ---
 
-## Current Status (M8+M9)
+## Current Status (M7)
 
 ✅ **Implemented:**
 - Repository structure and build system
@@ -62,12 +99,15 @@ Press Ctrl-C to exit.
 - Text normalization (Unicode, lowercase, punctuation, numbers)
 - Real whisper.cpp transcription (medium.en model)
 - Retry logic with exponential backoff
-- **Search service with BM25 ranking**
-- **vorsearch CLI tool (pretty + JSON output)**
+- Search service with BM25 ranking
+- vorsearch CLI tool (pretty + JSON output)
+- **File watching with FSEvents**
+- **Automatic indexing of new/modified files**
+- **Automatic deletion handling**
+- **Graceful shutdown (Ctrl-C)**
 
 ⏳ **Coming Next:**
-- M7: File watching with FSEvents
-- M10: Acceptance tests
+- M10: Acceptance tests and fixtures
 
 ---
 
