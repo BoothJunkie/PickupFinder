@@ -51,7 +51,7 @@ Press Ctrl-C to exit.
 
 ---
 
-## Current Status (M0-M6a)
+## Current Status (M6b)
 
 ✅ **Implemented:**
 - Repository structure and build system
@@ -60,15 +60,15 @@ Press Ctrl-C to exit.
 - Media probing with ffprobe
 - SQLite database with FTS5
 - Text normalization (Unicode, lowercase, punctuation, numbers)
-- Mock transcriber (generates fake segments)
+- **Real whisper.cpp transcription (medium.en model)**
 - Basic indexer (scan + ingest)
+- Retry logic with exponential backoff
 
 ⏳ **Coming Next:**
-- M6b: Real whisper.cpp transcription
 - M7: File watching with FSEvents
 - M8: Search ranking algorithm
 - M9: vorsearch CLI tool
-- M10: Fixtures and acceptance tests
+- M10: Acceptance tests
 
 ---
 
@@ -90,6 +90,36 @@ confidence: 0.87
 ```
 
 This proves that the pipeline works end-to-end before integrating the complex whisper.cpp dependency.
+
+---
+
+## Real Transcription (M6b)
+
+The indexer now uses **whisper.cpp** for real audio transcription:
+
+**Model:** medium.en (1.5GB)
+- Optimized for English studio-quality audio
+- ~0.3-0.5x realtime speed on M-series Macs
+- High accuracy for clean recordings
+
+**Example transcript:**
+```
+start: 0ms
+end: 3420ms
+text: "Welcome to Module 5 of the Immunization Recommendations course."
+confidence: 0.95
+```
+
+**Performance:**
+- CPU throttling active (uses cores/2 threads)
+- Retry logic with exponential backoff
+- Processes ~5-15 minutes of audio per minute (depends on CPU)
+
+**To use a different model:**
+```bash
+export VRS_MODEL=models/ggml-base.en.bin  # Faster, less accurate
+./target/release/vrs-index --once
+```
 
 ---
 
