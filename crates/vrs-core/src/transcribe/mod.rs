@@ -1,8 +1,10 @@
 //! Transcription backends for audio files
 
 pub mod mock;
+pub mod whisper;
 
 pub use mock::MockTranscriber;
+pub use whisper::WhisperTranscriber;
 
 use crate::types::SegmentRecord;
 use anyhow::Result;
