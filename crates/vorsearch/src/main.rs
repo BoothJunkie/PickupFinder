@@ -93,18 +93,19 @@ fn output_pretty(results: &[vrs_core::types::QueryResult], query: &str) {
 
     println!("\nFound {} result(s) for: {}\n", results.len(), query);
     println!(
-        "{:<4} {:<7} {:<12} {:<12} {}",
-        "RANK", "SCORE", "START", "END", "FILE"
+        "{:<4} {:<7} {:<12} {:<12} {:<12} {}",
+        "RANK", "SCORE", "FILE START", "OFFSET", "ABSOLUTE", "FILE"
     );
-    println!("{}", "=".repeat(80));
+    println!("{}", "=".repeat(100));
 
     for result in results {
         println!(
-            "{:<4} {:<7.3} {:<12} {:<12} {}",
+            "{:<4} {:<7.3} {:<12} {:<12} {:<12} {}",
             result.rank,
             result.score,
             result.start_timecode,
-            result.end_timecode,
+            result.start_offset_timecode,
+            result.absolute_timecode,
             result.rel_path
         );
 

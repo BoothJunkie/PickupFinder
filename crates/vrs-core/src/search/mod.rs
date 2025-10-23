@@ -33,6 +33,7 @@ pub fn search_transcripts(
             s.confidence,
             f.rel_path,
             f.abs_path,
+            f.start_offset_ms,
             bm25(segments_fts) as score
          FROM segments_fts
          JOIN segments s ON segments_fts.rowid = s.id
@@ -50,20 +51,20 @@ pub fn search_transcripts(
             let confidence: f64 = row.get(5)?;
             let rel_path: String = row.get(6)?;
             let file_path: String = row.get(7)?;
-            let score: f64 = row.get(8)?;
+            let start_offset_ms: Option<i64> = row.get(8)?;
+            let score: f64 = row.get(9)?;
 
-            Ok(QueryResult {
-                rank: 0, // Will be set by ranker
+            Ok(QueryResult::new(
+                0, // rank - will be set by ranker
                 score,
                 file_path,
                 rel_path,
                 start_ms,
                 end_ms,
-                start_timecode: QueryResult::format_timecode(start_ms),
-                end_timecode: QueryResult::format_timecode(end_ms),
                 text_snippet,
                 confidence,
-            })
+                start_offset_ms,
+            ))
         })?
         .collect::<Result<Vec<_>, _>>()?;
 

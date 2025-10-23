@@ -69,30 +69,28 @@ mod tests {
     #[test]
     fn test_ranking() {
         let mut results = vec![
-            QueryResult {
-                rank: 0,
-                score: -1.5, // BM25 scores are negative
-                file_path: "/test1.wav".to_string(),
-                rel_path: "test1.wav".to_string(),
-                start_ms: 0,
-                end_ms: 1000,
-                start_timecode: "00:00:00.000".to_string(),
-                end_timecode: "00:00:01.000".to_string(),
-                text_snippet: "test".to_string(),
-                confidence: 0.95,
-            },
-            QueryResult {
-                rank: 0,
-                score: -2.0, // Better BM25
-                file_path: "/test2.wav".to_string(),
-                rel_path: "test2.wav".to_string(),
-                start_ms: 0,
-                end_ms: 1000,
-                start_timecode: "00:00:00.000".to_string(),
-                end_timecode: "00:00:01.000".to_string(),
-                text_snippet: "test".to_string(),
-                confidence: 0.85,
-            },
+            QueryResult::new(
+                0,
+                -1.5, // BM25 scores are negative
+                "/test1.wav".to_string(),
+                "test1.wav".to_string(),
+                0,
+                1000,
+                "test".to_string(),
+                0.95,
+                None,
+            ),
+            QueryResult::new(
+                0,
+                -2.0, // Better BM25
+                "/test2.wav".to_string(),
+                "test2.wav".to_string(),
+                0,
+                1000,
+                "test".to_string(),
+                0.85,
+                None,
+            ),
         ];
 
         let mtimes = vec![
