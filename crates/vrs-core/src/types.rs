@@ -18,6 +18,7 @@ pub struct FileRecord {
     pub ingested_at: i64,
     pub transcribed_at: Option<i64>,
     pub model: String,
+    pub start_offset_ms: Option<i64>,
 }
 
 /// Represents a transcribed segment

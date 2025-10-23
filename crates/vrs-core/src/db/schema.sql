@@ -19,11 +19,15 @@ CREATE TABLE IF NOT EXISTS files (
     fast_hash TEXT NOT NULL,
     ingested_at INTEGER NOT NULL,
     transcribed_at INTEGER,
-    model TEXT NOT NULL
+    model TEXT NOT NULL,
+    -- Stores where this audio file begins in the original project timeline (in milliseconds)
+    -- NULL = no offset metadata available, 0 = file starts at project beginning
+    start_offset_ms INTEGER
 );
 
 CREATE INDEX IF NOT EXISTS idx_files_mtime ON files(mtime_ns);
 CREATE INDEX IF NOT EXISTS idx_files_hash ON files(fast_hash);
+CREATE INDEX IF NOT EXISTS idx_files_start_offset ON files(start_offset_ms);
 
 -- Segments table
 CREATE TABLE IF NOT EXISTS segments (

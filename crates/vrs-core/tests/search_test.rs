@@ -1,7 +1,6 @@
 use tempfile::NamedTempFile;
 use vrs_core::db::Database;
 use vrs_core::search::search_transcripts;
-use vrs_core::types::{FileRecord, SegmentRecord};
 
 #[test]
 fn test_basic_search() {
@@ -11,8 +10,8 @@ fn test_basic_search() {
     // Insert test file
     db.conn().execute(
         "INSERT INTO files (rel_path, abs_path, mtime_ns, size_bytes, duration_ms,
-                           format, fast_hash, ingested_at, model)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+                           format, fast_hash, ingested_at, model, start_offset_ms)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
         (
             "test.wav",
             "/test.wav",
@@ -23,6 +22,7 @@ fn test_basic_search() {
             "abc123",
             9876543210i64,
             "medium.en",
+            None::<i64>,
         ),
     ).unwrap();
     let file_id = db.conn().last_insert_rowid();
@@ -58,9 +58,9 @@ fn test_number_normalization_search() {
     // Insert file and segment with "slide 115"
     db.conn().execute(
         "INSERT INTO files (rel_path, abs_path, mtime_ns, size_bytes, duration_ms,
-                           format, fast_hash, ingested_at, model)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
-        ("slide.wav", "/slide.wav", 123, 1024, 5000, "wav", "xyz", 123, "medium.en"),
+                           format, fast_hash, ingested_at, model, start_offset_ms)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
+        ("slide.wav", "/slide.wav", 123, 1024, 5000, "wav", "xyz", 123, "medium.en", None::<i64>),
     ).unwrap();
     let file_id = db.conn().last_insert_rowid();
 

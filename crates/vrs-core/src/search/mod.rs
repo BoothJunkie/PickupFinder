@@ -8,7 +8,7 @@ pub use ranker::rank_results;
 
 use crate::db::Database;
 use crate::types::QueryResult;
-use anyhow::{Context, Result};
+use anyhow::Result;
 
 /// Search transcripts with ranking
 ///

@@ -86,6 +86,7 @@ impl Ingestor {
                 .as_secs() as i64,
             transcribed_at: None,
             model: self.model_name.clone(),
+            start_offset_ms: None, // Will be populated when metadata extraction is added
         };
 
         // Insert file record
@@ -155,8 +156,8 @@ impl Ingestor {
     fn insert_file(&self, db: &Database, record: &FileRecord) -> Result<i64> {
         db.conn().execute(
             "INSERT INTO files (rel_path, abs_path, mtime_ns, size_bytes, duration_ms,
-                               samplerate, channels, format, fast_hash, ingested_at, model)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
+                               samplerate, channels, format, fast_hash, ingested_at, model, start_offset_ms)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
             (
                 &record.rel_path,
                 &record.abs_path,
@@ -169,6 +170,7 @@ impl Ingestor {
                 &record.fast_hash,
                 record.ingested_at,
                 &record.model,
+                record.start_offset_ms,
             ),
         )?;
 

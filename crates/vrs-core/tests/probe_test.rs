@@ -1,4 +1,4 @@
-use vrs_core::probe::{probe_media, MediaInfo};
+use vrs_core::probe::probe_media;
 
 #[test]
 #[ignore] // Requires ffprobe and test fixture
