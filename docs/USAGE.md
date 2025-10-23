@@ -51,23 +51,22 @@ Press Ctrl-C to exit.
 
 ---
 
-## Current Status (M6b)
+## Current Status (M8+M9)
 
 ✅ **Implemented:**
 - Repository structure and build system
-- Core data types (FileRecord, SegmentRecord)
+- Core data types (FileRecord, SegmentRecord, QueryResult)
 - Fast file hashing (xxhash64)
 - Media probing with ffprobe
 - SQLite database with FTS5
 - Text normalization (Unicode, lowercase, punctuation, numbers)
-- **Real whisper.cpp transcription (medium.en model)**
-- Basic indexer (scan + ingest)
+- Real whisper.cpp transcription (medium.en model)
 - Retry logic with exponential backoff
+- **Search service with BM25 ranking**
+- **vorsearch CLI tool (pretty + JSON output)**
 
 ⏳ **Coming Next:**
 - M7: File watching with FSEvents
-- M8: Search ranking algorithm
-- M9: vorsearch CLI tool
 - M10: Acceptance tests
 
 ---
@@ -120,6 +119,72 @@ confidence: 0.95
 export VRS_MODEL=models/ggml-base.en.bin  # Faster, less accurate
 ./target/release/vrs-index --once
 ```
+
+---
+
+## Searching Transcripts (M8+M9)
+
+The `vorsearch` CLI tool lets you search your indexed transcripts:
+
+### Basic Search
+
+```bash
+# Search for a phrase
+./target/release/vorsearch "immunization recommendations"
+
+# Output:
+Found 5 result(s) for: immunization recommendations
+
+RANK SCORE   START        END          FILE
+================================================================================
+1    3.421   00:02:15     00:02:18     APHA/Module5/slide_intro.wav
+      "welcome to the immunization recommendations and schedules course..."
+
+2    2.834   00:00:12     00:00:16     APHA/Module5/slide_2.wav
+      "today we'll cover the latest immunization recommendations from..."
+```
+
+### Search Options
+
+```bash
+# Limit results
+./target/release/vorsearch "test" --limit 10
+
+# Filter by confidence
+./target/release/vorsearch "test" --min-conf 0.95
+
+# JSON output for scripting
+./target/release/vorsearch --json "test" | jq
+
+# Custom database
+./target/release/vorsearch --db /path/to/index.db "query"
+```
+
+### Number Normalization in Search
+
+Thanks to text normalization, these queries are equivalent:
+
+```bash
+./target/release/vorsearch "slide 115"
+./target/release/vorsearch "slide one hundred fifteen"
+```
+
+Both will find segments containing "slide 115" (numbers are normalized).
+
+### Search Features
+
+- **FTS5 Full-Text Search**: Fast BM25 ranking
+- **Fuzzy Matching**: Finds partial matches
+- **Number Normalization**: "twenty-one" matches "21"
+- **Confidence Filtering**: Skip low-quality transcripts
+- **Recency Boost**: Recent files ranked higher
+- **Phrase Coverage**: Better matches for multi-word queries
+
+### Exit Codes
+
+- `0`: Success (even if zero results)
+- `2`: Invalid arguments
+- `3`: Database error
 
 ---
 
