@@ -1,0 +1,101 @@
+# VORendersSearch Installation Guide
+
+## Prerequisites
+
+### Required
+
+1. **macOS 12.7.5+** (Apple Silicon recommended)
+2. **Rust 1.78+**
+   ```bash
+   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+   ```
+3. **ffprobe** (from ffmpeg)
+   ```bash
+   brew install ffmpeg
+   ```
+
+### For Real Transcription (M6b and beyond)
+
+4. **whisper.cpp** and models
+   - Will be set up in Milestone 6b
+   - For now, the mock transcriber is used
+
+## Building from Source
+
+1. **Clone the repository**
+   ```bash
+   cd /Users/delgaudm/Dropbox/dev/VORendersSearch
+   ```
+
+2. **Build release binaries**
+   ```bash
+   make build
+   # Or directly with cargo:
+   cargo build --release
+   ```
+
+3. **Verify installation**
+   ```bash
+   ./target/release/vrs-index --help
+   ./target/release/vorsearch --help
+   ```
+
+## Directory Structure
+
+The indexer will create these directories automatically:
+
+```
+~/Library/Application Support/VORendersSearch/
+  └── index.db          # SQLite database
+
+~/Library/Logs/VORendersSearch/
+  └── vrs.log           # JSON Lines log (future)
+```
+
+## Environment Variables
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `VRS_ROOT` | `/Users/delgaudm/Dropbox/VO Renders` | Root directory to index |
+| `VRS_DB` | `~/Library/Application Support/VORendersSearch/index.db` | Database path |
+| `VRS_MODEL` | `small.en` | Whisper model (unused in mock mode) |
+| `VRS_THREADS` | `cores/2` | Transcription threads |
+
+## Quick Start
+
+1. **Index your audio files** (using mock transcriber)
+   ```bash
+   ./target/release/vrs-index --once
+   ```
+
+2. **Search** (after M9 is implemented)
+   ```bash
+   ./target/release/vorsearch "your phrase here"
+   ```
+
+## Troubleshooting
+
+### Error: "ffprobe: command not found"
+
+**Solution:** Install ffmpeg via Homebrew
+```bash
+brew install ffmpeg
+```
+
+### Error: "Failed to open database"
+
+**Solution:** Ensure parent directory exists
+```bash
+mkdir -p ~/Library/Application\ Support/VORendersSearch
+```
+
+### Error: "Permission denied"
+
+**Solution:** Check file permissions on your audio directory
+```bash
+ls -la "/Users/delgaudm/Dropbox/VO Renders"
+```
+
+## Next Steps
+
+See `docs/USAGE.md` for detailed usage instructions.
