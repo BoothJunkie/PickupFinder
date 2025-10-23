@@ -14,6 +14,7 @@ pub struct MediaInfo {
     pub sample_rate: Option<i32>,
     pub channels: Option<i32>,
     pub format: String,
+    pub start_offset_ms: Option<i64>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -26,6 +27,7 @@ struct FfprobeOutput {
 struct FfprobeFormat {
     duration: Option<String>,
     format_name: Option<String>,
+    tags: Option<std::collections::HashMap<String, String>>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -100,6 +102,9 @@ pub fn probe_media(path: &Path) -> Result<MediaInfo> {
 
     let channels = audio_stream.and_then(|s| s.channels);
 
+    // Extract start offset from metadata tags (before consuming format)
+    let start_offset_ms = extract_start_offset(&probe.format, sample_rate);
+
     let format = probe
         .format
         .format_name
@@ -110,7 +115,32 @@ pub fn probe_media(path: &Path) -> Result<MediaInfo> {
         sample_rate,
         channels,
         format,
+        start_offset_ms,
     })
+}
+
+/// Extract start offset from time_reference metadata tag
+///
+/// Looks for:
+/// - `time_reference` (BWF format - WAV/FLAC)
+/// - `TIME_REFERENCE` (ID3 format - MP3)
+///
+/// Calculates: `start_offset_ms = (time_reference_samples * 1000) / sample_rate`
+fn extract_start_offset(format: &FfprobeFormat, sample_rate: Option<i32>) -> Option<i64> {
+    let tags = format.tags.as_ref()?;
+    let sample_rate = sample_rate? as i64;
+
+    // Try BWF format first (time_reference), then ID3 format (TIME_REFERENCE)
+    let time_ref_str = tags
+        .get("time_reference")
+        .or_else(|| tags.get("TIME_REFERENCE"))?;
+
+    let time_ref_samples: i64 = time_ref_str.parse().ok()?;
+
+    // Convert samples to milliseconds
+    let start_offset_ms = (time_ref_samples * 1000) / sample_rate;
+
+    Some(start_offset_ms)
 }
 
 #[cfg(test)]

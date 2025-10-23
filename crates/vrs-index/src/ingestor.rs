@@ -86,7 +86,7 @@ impl Ingestor {
                 .as_secs() as i64,
             transcribed_at: None,
             model: self.model_name.clone(),
-            start_offset_ms: None, // Will be populated when metadata extraction is added
+            start_offset_ms: media_info.start_offset_ms,
         };
 
         // Insert file record
