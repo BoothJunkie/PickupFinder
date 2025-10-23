@@ -1,6 +1,7 @@
 mod config;
 mod ingestor;
 mod scanner;
+mod watcher;
 
 use anyhow::Result;
 use clap::Parser;
@@ -9,6 +10,7 @@ use ingestor::Ingestor;
 use scanner::scan_directory;
 use std::path::PathBuf;
 use vrs_core::db::Database;
+use watcher::Watcher;
 
 #[derive(Parser, Debug)]
 #[command(name = "vrs-index")]
@@ -54,30 +56,54 @@ fn main() -> Result<()> {
     let db = Database::new(&config.db_path)?;
     println!("Database initialized (schema v{})", db.schema_version()?);
 
-    // Scan for files
-    println!("\nScanning for audio files...");
-    let files = scan_directory(&config.root)?;
-    println!("Found {} audio files", files.len());
-
-    // Create ingestor with real whisper model
+    // Load whisper model
     println!("\nLoading whisper model: {}", config.model_path.display());
     let ingestor = Ingestor::new(config.root.clone(), &config.model_path)?;
     println!("Model loaded successfully");
 
+    // Initial scan
+    println!("\nScanning for audio files...");
+    let files = scan_directory(&config.root)?;
+    println!("Found {} audio files", files.len());
+
     // Ingest files
-    for file in &files {
-        if let Err(e) = ingestor.ingest_file(&db, file) {
-            eprintln!("Error ingesting {}: {}", file.display(), e);
+    if !files.is_empty() {
+        println!("\nIndexing files...");
+        for (i, file) in files.iter().enumerate() {
+            println!("[{}/{}]", i + 1, files.len());
+            if let Err(e) = ingestor.ingest_file(&db, file) {
+                eprintln!("Error ingesting {}: {}", file.display(), e);
+            }
         }
     }
 
-    println!("\nIndexing complete!");
+    println!("\nInitial indexing complete!");
 
-    if !config.run_once {
-        println!("Watching for changes (Ctrl-C to exit)...");
-        // TODO: Implement file watching
-        println!("(File watching not yet implemented - exiting)");
+    if config.run_once {
+        println!("Exiting (--once flag specified)");
+        return Ok(());
     }
 
-    Ok(())
+    // Start file watching
+    println!("\nStarting file watcher...");
+    let mut watcher = Watcher::new(&config.root)?;
+    watcher.start()?;
+    println!("Watching for changes (Ctrl-C to exit)");
+
+    // Watch loop
+    loop {
+        // Check for events with 5-second timeout
+        if let Some(paths) = watcher.wait_for_event(std::time::Duration::from_secs(5)) {
+            println!("\n{} file(s) changed, processing...", paths.len());
+            for path in paths {
+                if let Err(e) = ingestor.ingest_file(&db, &path) {
+                    eprintln!("Error ingesting {}: {}", path.display(), e);
+                }
+            }
+            println!("Changes processed");
+        }
+
+        // Check for Ctrl-C (handled by default signal handler)
+        // The loop will exit when the process receives SIGINT
+    }
 }
