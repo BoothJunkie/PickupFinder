@@ -1,0 +1,178 @@
+//! File ingestion and transcription
+
+use anyhow::{Context, Result};
+use std::path::Path;
+use std::time::{SystemTime, UNIX_EPOCH};
+use vrs_core::{
+    db::Database,
+    hash::compute_fast_hash,
+    probe::probe_media,
+    transcribe::{MockTranscriber, Transcriber},
+    types::{FileRecord, SegmentRecord},
+};
+
+pub struct Ingestor {
+    root: std::path::PathBuf,
+    transcriber: Box<dyn Transcriber + Send>,
+}
+
+impl Ingestor {
+    pub fn new(root: std::path::PathBuf) -> Self {
+        Self {
+            root,
+            transcriber: Box::new(MockTranscriber::new()),
+        }
+    }
+
+    /// Ingest a single file
+    pub fn ingest_file(&self, db: &Database, path: &Path) -> Result<()> {
+        println!("Ingesting: {}", path.display());
+
+        // Probe media
+        let media_info = probe_media(path)
+            .with_context(|| format!("Failed to probe {}", path.display()))?;
+
+        // Compute identity
+        let metadata = std::fs::metadata(path)?;
+        let mtime_ns = metadata
+            .modified()?
+            .duration_since(UNIX_EPOCH)?
+            .as_nanos() as i64;
+        let size_bytes = metadata.len() as i64;
+        let fast_hash = compute_fast_hash(path)?;
+
+        let rel_path = path
+            .strip_prefix(&self.root)
+            .unwrap_or(path)
+            .to_string_lossy()
+            .to_string();
+
+        let abs_path = path.to_string_lossy().to_string();
+
+        // Check if file already transcribed
+        let existing = self.find_existing(db, &rel_path, &fast_hash)?;
+
+        if existing.is_some() {
+            println!("  Already transcribed, skipping");
+            return Ok(());
+        }
+
+        // Create file record
+        let file_record = FileRecord {
+            id: None,
+            rel_path: rel_path.clone(),
+            abs_path,
+            mtime_ns,
+            size_bytes,
+            duration_ms: media_info.duration_ms,
+            samplerate: media_info.sample_rate,
+            channels: media_info.channels,
+            format: media_info.format,
+            fast_hash,
+            ingested_at: SystemTime::now()
+                .duration_since(UNIX_EPOCH)?
+                .as_secs() as i64,
+            transcribed_at: None,
+            model: "mock".to_string(),
+        };
+
+        // Insert file record
+        let file_id = self.insert_file(db, &file_record)?;
+
+        // Transcribe
+        println!("  Transcribing...");
+        let segments = self
+            .transcriber
+            .transcribe(path, media_info.duration_ms)
+            .with_context(|| format!("Failed to transcribe {}", path.display()))?;
+
+        println!("  Got {} segments", segments.len());
+
+        // Insert segments
+        self.insert_segments(db, file_id, &segments)?;
+
+        // Update file as transcribed
+        self.mark_transcribed(db, file_id)?;
+
+        println!("  Done");
+
+        Ok(())
+    }
+
+    fn find_existing(
+        &self,
+        db: &Database,
+        rel_path: &str,
+        fast_hash: &str,
+    ) -> Result<Option<i64>> {
+        let mut stmt = db
+            .conn()
+            .prepare("SELECT id FROM files WHERE rel_path = ?1 AND fast_hash = ?2")?;
+
+        let result = stmt.query_row([rel_path, fast_hash], |row| row.get(0));
+
+        match result {
+            Ok(id) => Ok(Some(id)),
+            Err(rusqlite::Error::QueryReturnedNoRows) => Ok(None),
+            Err(e) => Err(e.into()),
+        }
+    }
+
+    fn insert_file(&self, db: &Database, record: &FileRecord) -> Result<i64> {
+        db.conn().execute(
+            "INSERT INTO files (rel_path, abs_path, mtime_ns, size_bytes, duration_ms,
+                               samplerate, channels, format, fast_hash, ingested_at, model)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
+            (
+                &record.rel_path,
+                &record.abs_path,
+                record.mtime_ns,
+                record.size_bytes,
+                record.duration_ms,
+                record.samplerate,
+                record.channels,
+                &record.format,
+                &record.fast_hash,
+                record.ingested_at,
+                &record.model,
+            ),
+        )?;
+
+        Ok(db.conn().last_insert_rowid())
+    }
+
+    fn insert_segments(&self, db: &Database, file_id: i64, segments: &[SegmentRecord]) -> Result<()> {
+        let tx = db.conn().unchecked_transaction()?;
+
+        for segment in segments {
+            tx.execute(
+                "INSERT INTO segments (file_id, start_ms, end_ms, text_raw, text_norm, confidence)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+                (
+                    file_id,
+                    segment.start_ms,
+                    segment.end_ms,
+                    &segment.text_raw,
+                    &segment.text_norm,
+                    segment.confidence,
+                ),
+            )?;
+        }
+
+        tx.commit()?;
+        Ok(())
+    }
+
+    fn mark_transcribed(&self, db: &Database, file_id: i64) -> Result<()> {
+        let now = SystemTime::now()
+            .duration_since(UNIX_EPOCH)?
+            .as_secs() as i64;
+
+        db.conn().execute(
+            "UPDATE files SET transcribed_at = ?1 WHERE id = ?2",
+            [now, file_id],
+        )?;
+
+        Ok(())
+    }
+}
