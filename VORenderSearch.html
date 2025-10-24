@@ -231,6 +231,17 @@
             font-weight: 600;
         }
 
+        /* Highlighted Segment (from search result) */
+        .highlighted-segment {
+            background: rgba(88, 166, 255, 0.15);
+            border-left: 3px solid var(--accent-primary);
+            padding-left: 9px;
+        }
+
+        .highlighted-segment:hover {
+            background: rgba(88, 166, 255, 0.2);
+        }
+
         /* Responsive Design */
         @media (max-width: 768px) {
             input[type="text"] {
@@ -265,6 +276,21 @@
             margin-bottom: 12px;
             font-size: 14px;
         }
+
+        /* Version Indicator */
+        #versionIndicator {
+            position: fixed;
+            bottom: 8px;
+            right: 8px;
+            background: var(--bg-tertiary);
+            color: var(--text-muted);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-family: 'Courier New', monospace;
+            z-index: 999;
+            opacity: 0.6;
+        }
     </style>
 </head>
 <body>
@@ -289,6 +315,9 @@
         <h2 id="transcriptTitle"></h2>
         <div id="transcriptSegments"></div>
     </div>
+
+    <!-- VERSION INDICATOR -->
+    <div id="versionIndicator">v1.2-fixbug</div>
 
     <script>
         // Configuration
@@ -362,7 +391,7 @@
             }
 
             container.innerHTML = data.results.map(r => `
-                <div class="result-item" onclick="loadTranscript(${r.file_id})">
+                <div class="result-item" onclick="loadTranscript(${r.file_id}, ${r.segment_id})">
                     <div class="file-name">${escapeHtml(r.file_name)}</div>
                     <div class="text-snippet">${highlightMatch(r.text_snippet, data.query)}</div>
                     <div class="metadata">
@@ -378,7 +407,7 @@
         }
 
         // Load full transcript for a file
-        async function loadTranscript(fileId) {
+        async function loadTranscript(fileId, segmentId = null) {
             currentFileId = fileId;
 
             const section = document.getElementById('transcriptSection');
@@ -399,7 +428,7 @@
                 }
 
                 const data = await response.json();
-                displayTranscript(data);
+                displayTranscript(data, segmentId);
             } catch (error) {
                 console.error('Failed to load transcript:', error);
                 container.innerHTML = `
@@ -411,7 +440,7 @@
         }
 
         // Display transcript
-        function displayTranscript(data) {
+        function displayTranscript(data, segmentId = null) {
             const section = document.getElementById('transcriptSection');
             const title = document.getElementById('transcriptTitle');
             const container = document.getElementById('transcriptSegments');
@@ -420,11 +449,26 @@
             title.textContent = `TRANSCRIPT: ${data.file_name} (${data.segment_count} segments)`;
 
             container.innerHTML = data.segments.map(seg => `
-                <div class="segment" onclick="jumpToPosition(${seg.absolute_seconds})">
+                <div class="segment" data-segment-id="${seg.id}" onclick="jumpToPosition(${seg.absolute_seconds})">
                     <span class="timecode">[${seg.start_timecode}]</span>
                     <span class="text">${escapeHtml(seg.text)}</span>
                 </div>
             `).join('');
+
+            // If a specific segment was requested (from search result), highlight and scroll to it
+            if (segmentId !== null) {
+                // Give the DOM a moment to render
+                setTimeout(() => {
+                    const targetSegment = container.querySelector(`[data-segment-id="${segmentId}"]`);
+                    if (targetSegment) {
+                        // Add highlight class
+                        targetSegment.classList.add('highlighted-segment');
+
+                        // Scroll to the segment
+                        targetSegment.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }, 100);
+            }
         }
 
         // Jump Reaper cursor to position

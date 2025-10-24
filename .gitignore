@@ -25,6 +25,9 @@ Cargo.lock
 *.db
 *.db-shm
 *.db-wal
+/OffsetTestRenders/
+/test-audio/
+/test-watch/
 
 # Audio files directory
 /VO Renders/

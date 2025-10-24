@@ -1,0 +1,210 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mock Transcript Navigation</title>
+<script src="main.js"></script> <!-- Include the Reaper JavaScript library -->
+<style>
+    /* Style for the search box to keep it pinned at the top */
+    #searchBoxContainer {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        background-color: #282c34; /* Dark background similar to One Dark Pro theme */
+        padding: 15px;
+        box-shadow: 0px 4px 2px -2px gray;
+        z-index: 1000;
+        color: #abb2bf; /* Light text color */
+        font-family: Arial, Verdana, Helvetica, sans-serif; /* sans-serif font for code-like feel */
+    }
+    /* Ensure that the transcript content starts below the fixed search box */
+    body {
+        margin-top: 100px; /* Adjust this value to ensure content is not hidden behind the search box */
+        background-color: #1e2127; /* Darker background for the body */
+        color: #abb2bf; /* Light text color for readability */
+        font-family: Arial, Verdana, Helvetica, sans-serif;
+    }
+    .highlight {
+        background-color: #e5c07b; /* Gold color to highlight matches */
+        font-weight: bold;
+    }
+    .current-highlight {
+        background-color: #98c379; /* Green color for the current match */
+        font-weight: bold;
+    }
+    button {
+        background-color: #3e4451; /* Dark button background */
+        color: #abb2bf; /* Light button text */
+        border: none;
+        padding: 8px 12px;
+        margin: 5px;
+        cursor: pointer;
+        font-family: Arial, Verdana, Helvetica, sans-serif;
+    }
+    button:hover {
+        background-color: #4b5363; /* Lighter shade on hover */
+    }
+    input[type="text"] {
+        background-color: #3e4451;
+        color: #abb2bf;
+        border: 1px solid #4b5363;
+        padding: 8px;
+        font-family: Arial, Verdana, Helvetica, sans-serif;
+    }
+    input[type="file"] {
+        color: #abb2bf;
+    }
+    label {
+        color: #abb2bf;
+        font-family: Arial, Verdana, Helvetica, sans-serif;
+    }
+    a {
+        color: #61afef; /* Light blue color for links */
+        text-decoration: none; /* Remove underline from links */
+    }
+    a:hover {
+        text-decoration: underline; /* Add underline on hover for links */
+    }
+</style>
+<script type="text/javascript">
+    // Function to trigger the request and pass the time in seconds
+    function j(timeInSeconds) {
+        // Use the SET/POS command to set the playhead position
+        wwr_req('SET/POS/' + timeInSeconds);
+    }
+
+    let currentMatchIndex = -1;
+    let matches = [];
+
+    // Function to search text in the document and highlight matches
+    function searchTranscript() {
+        // Clear previous highlights
+        clearHighlights();
+
+        let searchValue = document.getElementById("searchBox").value;
+        if (!searchValue) {
+            alert("Please enter a search term.");
+            return;
+        }
+
+        let transcriptContainer = document.getElementById("transcriptContainer");
+        let transcriptHTML = transcriptContainer.innerHTML;
+
+        // Regular expression to match the search value (case insensitive)
+        let searchRegex = new RegExp(searchValue, "gi");
+        let highlightedHTML = transcriptHTML.replace(searchRegex, function(match) {
+            return `<span class="highlight">${match}</span>`;
+        });
+
+        transcriptContainer.innerHTML = highlightedHTML;
+
+        // Collect all matches
+        matches = document.querySelectorAll(".highlight");
+        if (matches.length > 0) {
+            currentMatchIndex = 0;
+            updateCurrentHighlight();
+            scrollToMatch(currentMatchIndex);
+        } else {
+            alert("Text not found");
+        }
+    }
+
+    // Function to clear all highlights
+    function clearHighlights() {
+        let transcriptContainer = document.getElementById("transcriptContainer");
+        let highlightedElements = transcriptContainer.querySelectorAll(".highlight, .current-highlight");
+
+        highlightedElements.forEach(el => {
+            el.outerHTML = el.innerHTML;
+        });
+
+        matches = [];
+        currentMatchIndex = -1;
+    }
+
+    // Function to scroll to a specific match
+    function scrollToMatch(index) {
+        if (matches.length > 0 && index >= 0 && index < matches.length) {
+            matches[index].scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+    }
+
+    // Function to update the currently highlighted match
+    function updateCurrentHighlight() {
+        matches.forEach((match, index) => {
+            if (index === currentMatchIndex) {
+                match.classList.remove("highlight");
+                match.classList.add("current-highlight");
+            } else {
+                match.classList.remove("current-highlight");
+                match.classList.add("highlight");
+            }
+        });
+    }
+
+    // Function to find the next match
+    function findNext() {
+        if (matches.length === 0) {
+            alert("No matches found. Please perform a search first.");
+            return;
+        }
+        currentMatchIndex = (currentMatchIndex + 1) % matches.length;
+        updateCurrentHighlight();
+        scrollToMatch(currentMatchIndex);
+    }
+
+    // Function to find the previous match
+    function findPrevious() {
+        if (matches.length === 0) {
+            alert("No matches found. Please perform a search first.");
+            return;
+        }
+        currentMatchIndex = (currentMatchIndex - 1 + matches.length) % matches.length;
+        updateCurrentHighlight();
+        scrollToMatch(currentMatchIndex);
+    }
+
+    // Function to load the selected transcript file
+    function loadTranscript(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById("transcriptContainer").innerHTML = e.target.result;
+            };
+            reader.readAsText(file);
+        }
+    }
+</script>
+</head>
+<body>
+
+<div id="searchBoxContainer">
+    <input type="text" id="searchBox" placeholder="Search transcript...">
+    <button onclick="searchTranscript()">Search</button>
+    <button onclick="findPrevious()">Previous</button>
+    <button onclick="findNext()">Next</button>
+    <div style="margin-top: 20px;">
+        <input type="file" id="fileInput" accept=".html" onchange="loadTranscript(event)">
+        <label for="fileInput">Choose File to Load Transcript</label>
+    </div>
+    
+</div>
+
+<h1>Load a Transcript to Begin</h1>
+<div id="transcriptContainer">
+    <!-- Instruction to load a transcript -->
+    <p>Please click the 'Choose File' input to load a transcript.</p>
+</div>
+
+<script>
+    // Initialize the web worker request system on page load
+    window.onload = function() {
+        wwr_start();
+    };
+</script>
+
+</body>
+</html>
