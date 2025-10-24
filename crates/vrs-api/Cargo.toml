@@ -1,0 +1,23 @@
+[package]
+name = "vrs-api"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "vrs-api"
+path = "src/main.rs"
+
+[dependencies]
+actix-web = "4"
+actix-cors = "0.7"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+vrs-core = { path = "../vrs-core" }
+env_logger = "0.11"
+log = "0.4"
+anyhow = "1.0"
+dirs = "5.0"
+rusqlite.workspace = true

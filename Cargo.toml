@@ -3,6 +3,7 @@ members = [
     "crates/vrs-core",
     "crates/vrs-index",
     "crates/vorsearch",
+    "crates/vrs-api",
 ]
 resolver = "2"
 
