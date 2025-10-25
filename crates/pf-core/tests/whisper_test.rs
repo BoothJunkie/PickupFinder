@@ -20,7 +20,7 @@ fn test_whisper_transcriber_real_file() {
     let transcriber = WhisperTranscriber::new(model_path).unwrap();
 
     // Get duration from probe
-    let media_info = vrs_core::probe::probe_media(audio_path).unwrap();
+    let media_info = pf_core::probe::probe_media(audio_path).unwrap();
 
     let segments = transcriber.transcribe(audio_path, media_info.duration_ms).unwrap();
 
