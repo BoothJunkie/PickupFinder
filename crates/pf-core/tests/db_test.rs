@@ -1,5 +1,5 @@
 use tempfile::NamedTempFile;
-use vrs_core::db::Database;
+use pf_core::db::Database;
 
 #[test]
 fn test_database_creation() {

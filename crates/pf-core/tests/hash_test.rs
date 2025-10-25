@@ -1,7 +1,7 @@
 use std::fs;
 use std::io::Write;
 use tempfile::NamedTempFile;
-use vrs_core::hash::compute_fast_hash;
+use pf_core::hash::compute_fast_hash;
 
 #[test]
 fn test_small_file_hash() {

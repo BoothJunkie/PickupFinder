@@ -1,17 +1,18 @@
 use anyhow::{Context, Result};
 use clap::Parser;
-use vrs_core::db::Database;
-use vrs_core::search::search_transcripts;
+use pf_core::db::Database;
+use pf_core::search::search_transcripts;
+use pf_core::types::QueryResult;
 
 #[derive(Parser, Debug)]
-#[command(name = "vorsearch")]
-#[command(about = "Search VORendersSearch transcript index", long_about = None)]
+#[command(name = "pickupfinder")]
+#[command(about = "Search PickupFinder transcript index", long_about = None)]
 struct Args {
     /// Search query (one or more words)
     query: Vec<String>,
 
     /// Database path
-    #[arg(long, env = "VRS_DB")]
+    #[arg(long, env = "PF_DB")]
     db: Option<String>,
 
     /// Maximum number of results
@@ -41,7 +42,7 @@ fn main() -> Result<()> {
     let db_path = args.db.unwrap_or_else(|| {
         let home = std::env::var("HOME").unwrap_or_else(|_| ".".to_string());
         format!(
-            "{}/Library/Application Support/VORendersSearch/index.db",
+            "{}/Library/Application Support/PickupFinder/index.db",
             home
         )
     });
@@ -76,7 +77,7 @@ fn main() -> Result<()> {
 }
 
 /// Output results as JSON Lines
-fn output_json(results: &[vrs_core::types::QueryResult]) -> Result<()> {
+fn output_json(results: &[QueryResult]) -> Result<()> {
     for result in results {
         let json = serde_json::to_string(result)?;
         println!("{}", json);
@@ -85,7 +86,7 @@ fn output_json(results: &[vrs_core::types::QueryResult]) -> Result<()> {
 }
 
 /// Output results as a pretty table
-fn output_pretty(results: &[vrs_core::types::QueryResult], query: &str) {
+fn output_pretty(results: &[QueryResult], query: &str) {
     if results.is_empty() {
         println!("No results found for: {}", query);
         return;

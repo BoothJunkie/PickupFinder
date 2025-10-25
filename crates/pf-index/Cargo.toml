@@ -1,5 +1,5 @@
 [package]
-name = "vrs-index"
+name = "pf-index"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -7,11 +7,11 @@ authors.workspace = true
 license.workspace = true
 
 [[bin]]
-name = "vrs-index"
+name = "pf-index"
 path = "src/main.rs"
 
 [dependencies]
-vrs-core = { path = "../vrs-core" }
+pf-core = { path = "../pf-core" }
 clap = { workspace = true }
 anyhow = { workspace = true }
 tracing = { workspace = true }

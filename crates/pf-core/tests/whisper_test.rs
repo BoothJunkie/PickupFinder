@@ -1,7 +1,8 @@
 use std::path::Path;
-use vrs_core::transcribe::{Transcriber, WhisperTranscriber};
+use pf_core::transcribe::{Transcriber, WhisperTranscriber};
 
 #[test]
+    #[ignore]  // Requires local audio files
 #[ignore] // Requires model file and audio fixture
 fn test_whisper_transcriber_real_file() {
     let model_path = Path::new("/Users/delgaudm/Dropbox/dev/VORendersSearch/models/ggml-medium.en.bin");

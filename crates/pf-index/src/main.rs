@@ -11,19 +11,19 @@ use scanner::scan_directory;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
-use vrs_core::db::Database;
+use pf_core::db::Database;
 use watcher::Watcher;
 
 #[derive(Parser, Debug)]
-#[command(name = "vrs-index")]
-#[command(about = "VORendersSearch audio indexer", long_about = None)]
+#[command(name = "pf-index")]
+#[command(about = "PickupFinder audio indexer", long_about = None)]
 struct Args {
     /// Root directory to index
-    #[arg(long, env = "VRS_ROOT")]
+    #[arg(long, env = "PF_ROOT")]
     root: Option<String>,
 
     /// Database path
-    #[arg(long, env = "VRS_DB")]
+    #[arg(long, env = "PF_DB")]
     db: Option<String>,
 
     /// Run once and exit (don't watch)
@@ -35,16 +35,13 @@ fn main() -> Result<()> {
     let args = Args::parse();
 
     // Build config
-    let mut config = Config::from_args()?;
-    if let Some(root) = args.root {
-        config.root = PathBuf::from(root);
-    }
+    let mut config = Config::from_env_and_args(args.root)?;
     if let Some(db) = args.db {
         config.db_path = PathBuf::from(db);
     }
     config.run_once = args.once;
 
-    println!("VORendersSearch Indexer");
+    println!("PickupFinder Indexer");
     println!("Root: {}", config.root.display());
     println!("DB: {}", config.db_path.display());
     println!();

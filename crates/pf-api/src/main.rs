@@ -5,8 +5,8 @@ use log::info;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use std::sync::Mutex;
-use vrs_core::db::Database;
-use vrs_core::search::search_transcripts;
+use pf_core::db::Database;
+use pf_core::search::search_transcripts;
 
 /// Shared application state
 struct AppState {
@@ -304,7 +304,7 @@ fn get_db_path() -> Result<PathBuf> {
     Ok(home
         .join("Library")
         .join("Application Support")
-        .join("VORendersSearch")
+        .join("PickupFinder")
         .join("index.db"))
 }
 

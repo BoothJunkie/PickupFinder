@@ -1,5 +1,5 @@
 [package]
-name = "vorsearch"
+name = "pickupfinder"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -7,11 +7,11 @@ authors.workspace = true
 license.workspace = true
 
 [[bin]]
-name = "vorsearch"
+name = "pickupfinder"
 path = "src/main.rs"
 
 [dependencies]
-vrs-core = { path = "../vrs-core" }
+pf-core = { path = "../pf-core" }
 clap = { workspace = true }
 anyhow = { workspace = true }
 serde_json = { workspace = true }

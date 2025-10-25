@@ -1,4 +1,4 @@
-use vrs_core::types::FileRecord;
+use pf_core::types::FileRecord;
 
 #[test]
 fn test_file_record_creation() {

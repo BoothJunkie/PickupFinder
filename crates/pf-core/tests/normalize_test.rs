@@ -1,4 +1,4 @@
-use vrs_core::normalize::normalize_text;
+use pf_core::normalize::normalize_text;
 
 #[test]
 fn test_basic_normalization() {

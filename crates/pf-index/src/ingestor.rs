@@ -3,7 +3,7 @@
 use anyhow::{Context, Result};
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
-use vrs_core::{
+use pf_core::{
     db::Database,
     hash::compute_fast_hash,
     probe::probe_media,

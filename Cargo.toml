@@ -1,9 +1,9 @@
 [workspace]
 members = [
-    "crates/vrs-core",
-    "crates/vrs-index",
-    "crates/vorsearch",
-    "crates/vrs-api",
+    "crates/pf-core",
+    "crates/pf-index",
+    "crates/pickupfinder",
+    "crates/pf-api",
 ]
 resolver = "2"
 

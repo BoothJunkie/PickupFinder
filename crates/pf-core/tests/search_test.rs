@@ -1,6 +1,6 @@
 use tempfile::NamedTempFile;
-use vrs_core::db::Database;
-use vrs_core::search::search_transcripts;
+use pf_core::db::Database;
+use pf_core::search::search_transcripts;
 
 #[test]
 fn test_basic_search() {

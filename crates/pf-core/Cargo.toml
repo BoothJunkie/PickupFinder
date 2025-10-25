@@ -1,5 +1,5 @@
 [package]
-name = "vrs-core"
+name = "pf-core"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

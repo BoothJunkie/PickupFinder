@@ -1,5 +1,5 @@
 use std::path::Path;
-use vrs_core::transcribe::{MockTranscriber, Transcriber};
+use pf_core::transcribe::{MockTranscriber, Transcriber};
 
 #[test]
 fn test_mock_transcriber_generates_segments() {
